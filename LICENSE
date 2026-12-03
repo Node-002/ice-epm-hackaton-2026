@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Scope note: this license covers only the code and documentation written by the
-ICE EPM team. It does not cover, and this repository does not include, the data,
-data dictionary, challenge statement or terms and conditions provided by Grupo EPM
-or the hackathon organizers, which remain subject to their own terms.

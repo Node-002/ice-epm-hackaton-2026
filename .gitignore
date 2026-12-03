@@ -1,0 +1,28 @@
+# ICE EPM — protección de datos.
+# Los datos del reto y todo lo que se genere con ellos NUNCA se suben al repositorio.
+
+# Datos del reto y derivados
+01_DATOS_Y_AUDITORIA/01_DATOS_ORIGINALES/*
+!01_DATOS_Y_AUDITORIA/01_DATOS_ORIGINALES/.gitkeep
+01_DATOS_Y_AUDITORIA/02_DATOS_EXTRAIDOS/
+01_DATOS_Y_AUDITORIA/03_RESULTADOS_AUDITORIA/
+01_DATOS_Y_AUDITORIA/REPORTE_CALIDAD_DATOS.md
+*.zip
+*.csv
+*.parquet
+*.xlsx
+
+# Salidas de los componentes al ejecutarlos con datos reales
+# (detalle por hogar y reportes internos sin la capa de publicación)
+**/salidas_protegidas/
+03_MODELOS/c*/resultados/
+
+# Entorno local
+__pycache__/
+*.pyc
+.env
+.venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

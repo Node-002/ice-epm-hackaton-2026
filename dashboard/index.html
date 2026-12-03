@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>ICE EPM — Demostrador interactivo (v3.4.1)</title>
+  <style>
+    :root {
+      --forest-900: #11291c;
+      --forest-800: #173826;
+      --forest-700: #234f36;
+      --sage-600: #3d6f4b;
+      --sage-500: #528760;
+      --sage-200: #d8e5d6;
+      --sage-100: #ebf2ea;
+      --cream-100: #f4f2ea;
+      --cream-50: #fbfaf6;
+      --white: #ffffff;
+      --ink: #17241c;
+      --muted: #55635a;
+      --border: rgba(23, 56, 38, 0.12);
+      --gold: #cfa942;
+      --gold-bg: #fdf6df;
+      --gold-border: #e6cc80;
+      --gold-ink: #664b0d;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-serif: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+      --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--cream-100);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    :focus-visible {
+      outline: 2.5px solid var(--forest-700);
+      outline-offset: 2px;
+    }
+
+    .serif { font-family: var(--font-serif); }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Status & Sticky Topbar */
+    .status-ribbon {
+      background: var(--forest-900);
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-align: center;
+      padding: 6px 16px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(244, 242, 234, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--forest-800);
+    }
+
+    .brand-mark {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.2s var(--ease);
+    }
+
+    .nav-pill:hover, .nav-pill:focus-visible {
+      background: var(--forest-800);
+      color: var(--white);
+    }
+
+    /* Container & Editorial Blocks */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    .panel {
+      background: var(--cream-50);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 4px 24px -8px rgba(23, 56, 38, 0.055);
+    }
+
+    .subpanel {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    /* Epistemic Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+    .b-obs { background: var(--sage-100); color: var(--forest-800); border: 1px solid var(--sage-200); }
+    .b-exp { background: #eef1f0; color: #36473d; border: 1px solid #d1dad4; }
+    .b-sup { background: var(--gold-bg); color: var(--gold-ink); border: 1px solid var(--gold-border); }
+    .b-hip { background: #f8eed3; color: #5c4008; border: 1px solid #dfc175; }
+
+    /* Section Headings */
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .sec-eyebrow {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--sage-600);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .sec-title {
+      font-family: var(--font-serif);
+      font-size: clamp(25px, 3vw, 33px);
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .sec-lead {
+      font-size: 14.5px;
+      color: var(--muted);
+      max-width: 640px;
+    }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+
+    @media (max-width: 960px) {
+      .grid-2, .grid-3, .grid-4, .grid-5 { grid-template-columns: 1fr; }
+    }
+
+    /* Buttons & Segmented Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: all 0.22s var(--ease);
+    }
+
+    .btn-primary { background: var(--forest-800); color: var(--white); }
+    .btn-primary:hover { background: var(--forest-700); transform: translateY(-1px); }
+
+    .btn-ghost { background: var(--white); color: var(--forest-800); border-color: var(--border); }
+    .btn-ghost:hover { border-color: var(--sage-600); }
+
+    .seg-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--sage-100);
+      border: 1px solid var(--border);
+      gap: 3px;
+    }
+
+    .seg-btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+
+    .seg-btn[aria-pressed="true"], .seg-btn.active {
+      background: var(--forest-800);
+      color: var(--white);
+    }
+
+    /* Interactive Chain */
+    .chain-btn {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+    }
+    .chain-btn:hover, .chain-btn[aria-pressed="true"] {
+      background: var(--forest-800);
+      color: var(--white);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px -10px rgba(23, 56, 38, 0.35);
+    }
+    .chain-btn[aria-pressed="true"] .c-sub, .chain-btn:hover .c-sub { color: rgba(255,255,255,0.8); }
+    .c-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    /* Bar Chart (C1) */
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 185px;
+      padding: 18px 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .bar-fill {
+      width: 100%;
+      max-width: 22px;
+      border-radius: 5px 5px 2px 2px;
+      background: #9ec09a;
+      transition: height 0.35s var(--ease), background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .bar-col.highlighted .bar-fill {
+      background: var(--forest-800);
+    }
+
+    .bar-col.selected .bar-fill {
+      background: var(--gold);
+      transform: scaleY(1.04);
+    }
+
+    .bar-col:hover .bar-fill {
+      filter: brightness(0.92);
+    }
+
+    .bar-lbl {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 6px;
+      font-family: var(--font-sans);
+    }
+
+    /* C4 Action Toggle Cards */
+    .action-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .action-row.is-on {
+      border-color: var(--sage-600);
+      background: #fcfefd;
+    }
+
+    /* Callouts */
+    .warn-box {
+      background: var(--gold-bg);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-ink);
+      border-radius: 16px;
+      padding: 15px 18px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    /* Dark C5 Showcase */
+    .nino-box {
+      background: linear-gradient(145deg, var(--forest-800), var(--forest-900));
+      color: var(--white);
+      border-radius: 26px;
+      padding: 32px;
+    }
+
+    .nino-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    /* Range Slider */
+    input[type="range"] {
+      accent-color: var(--gold);
+      width: 100%;
+      cursor: pointer;
+    }
+
+    /* Accordions (Explorador metodológico) */
+    details.method-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+    }
+
+    details.method-item summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--ink);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    details.method-item summary::after {
+      content: '+';
+      font-size: 18px;
+      color: var(--sage-600);
+      font-weight: 400;
+    }
+
+    details.method-item[open] summary::after {
+      content: '−';
+    }
+
+    details.method-item p {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    table.clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    table.clean-table th {
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--sage-100);
+      color: var(--forest-800);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.clean-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .site-footer {
+      background: var(--forest-900);
+      color: rgba(255,255,255,0.82);
+      border-radius: 22px;
+      padding: 26px 30px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+    }
+    /* --- Añadidos v3.4.1 (accesibilidad y estados) --- */
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+    .chart-desc { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+    .bar-col[aria-pressed="true"] .bar-fill { background: var(--gold); }
+    .bar-lbl { display: block; min-height: 1.4em; line-height: 1.4em; }
+    button, input { font-family: inherit; }
+    details.data-table { margin-top: 10px; font-size: 12.5px; }
+    details.data-table summary { cursor: pointer; color: var(--forest-700); font-weight: 600; padding: 4px 0; }
+    details.data-table .table-scroll { overflow-x: auto; margin-top: 8px; }
+    .action-row.is-disabled { opacity: 0.6; cursor: not-allowed; }
+    .sens-row { display: flex; align-items: center; gap: 10px; }
+    .sens-name { flex: 0 0 42%; font-size: 12px; color: var(--muted); }
+    .source-note { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+    .nino-box .source-note { color: rgba(255,255,255,0.78); }
+    .nino-toggle { color: #fff; background: rgba(255,255,255,0.12); }
+    .nino-toggle[aria-pressed="true"] { color: #173826; background: #fff; }
+    @media (max-width: 520px) {
+      .topbar-inner { padding: 10px 16px; }
+      .container { padding: 24px 14px 48px; gap: 40px; }
+      .panel { padding: 18px !important; }
+      .subpanel { padding: 16px; }
+      .nino-box { padding: 22px; }
+      .bar-chart { gap: 2px; padding: 14px 2px 6px; }
+      .sens-name { flex-basis: 48%; }
+      .nav-pills { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; }
+      .nav-pills::-webkit-scrollbar { display: none; }
+      .nav-pill { white-space: nowrap; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="status-ribbon" role="note">
+    HACKATÓN INNÓVATE GRUPO EPM 2026 · RESULTADOS AGREGADOS DE 22 HOGARES · EJECUCIÓN SIN CONEXIÓN
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#inicio" class="brand">
+        <span class="brand-mark">ICE EPM</span>
+        <span class="badge b-exp">Hackatón Innóvate 2026</span>
+      </a>
+      <nav class="nav-pills" aria-label="Navegación por componentes">
+        <a href="#cadena" class="nav-pill">Cadena C1–C5</a>
+        <a href="#c1" class="nav-pill">C1 Perfiles</a>
+        <a href="#c2" class="nav-pill">C2 Pago</a>
+        <a href="#c3" class="nav-pill">C3 ICE</a>
+        <a href="#c4" class="nav-pill">C4 Acciones</a>
+        <a href="#c5" class="nav-pill">C5 El Niño</a>
+        <a href="#metodologia" class="nav-pill">Metodología</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="inicio" class="container">
+
+    <!-- HERO EDITORIAL -->
+    <section class="panel" style="padding:36px;" aria-labelledby="heroTitle">
+      <div class="grid-2" style="align-items:center;gap:32px;">
+        <div>
+          <span class="sec-eyebrow">Inteligencia de Comportamiento Energético del Hogar</span>
+          <h1 id="heroTitle" class="serif" style="font-size:clamp(30px,3.8vw,44px);font-weight:500;line-height:1.12;margin-bottom:14px;">
+            De las lecturas eléctricas a <em style="font-style:italic;color:var(--forest-700);">decisiones trazables</em>.
+          </h1>
+          <p style="font-size:15px;color:var(--muted);margin-bottom:22px;">
+            Demostrador analítico exploratorio sobre una muestra de <strong>22 hogares</strong>, con resultados solo agregados. Recorre paso a paso cómo se transforman señales de consumo en indicadores, hipótesis de acción y escenarios teóricos sin afirmar resultados no medidos.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a href="#cadena" class="btn btn-primary">Recorrer la cadena C1–C5 ↓</a>
+            <a href="#c4" class="btn btn-ghost">Probar simulador C4</a>
+          </div>
+        </div>
+
+        <div class="subpanel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+            <h2 style="font-size:13.5px;font-weight:700;">Alcance de la muestra</h2>
+            <span class="badge b-obs">Dato agregado observado</span>
+          </div>
+          <div class="grid-2" style="gap:12px;">
+            <div style="padding:12px;border-radius:14px;background:var(--cream-50);border:1px solid var(--border);">
+              <div class="num serif" style="font-size:26px;color:var(--forest-800);">22</div>
+              <div style="font-size:12px;color:var(--muted);">Hogares analizados (muestra exploratoria)</div>
+            </div>
+            <div style="padding:12px;border-radius:14px;background:var(--cream-50);border:1px solid var(--border);">
+              <div class="num serif" style="font-size:26px;color:var(--forest-800);">37,7&nbsp;%</div>
+              <div style="font-size:12px;color:var(--muted);">Fracción media de carga base (señal estadística)</div>
+            </div>
+            <div style="padding:12px;border-radius:14px;background:var(--cream-50);border:1px solid var(--border);">
+              <div class="num serif" style="font-size:26px;color:var(--forest-800);">32,9&nbsp;%</div>
+              <div style="font-size:12px;color:var(--muted);">Consumo diario en el bloque nocturno (marcas 18–23)</div>
+            </div>
+            <div style="padding:12px;border-radius:14px;background:var(--cream-50);border:1px solid var(--border);">
+              <div class="num serif" style="font-size:26px;color:var(--forest-800);">0–100</div>
+              <div style="font-size:12px;color:var(--muted);">Escala relativa ICE (no es un dato observado)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CADENA TRAZABLE -->
+    <section id="cadena" aria-labelledby="cadenaTitle">
+      <div class="sec-head">
+        <div>
+          <span class="sec-eyebrow">Arquitectura de la solución</span>
+          <h2 id="cadenaTitle" class="sec-title">Cadena trazable: del dato al escenario</h2>
+        </div>
+        <p class="sec-lead">Selecciona un eslabón para revisar su propósito exacto y saltar al componente correspondiente.</p>
+      </div>
+
+      <div class="grid-5" id="chainButtons" role="group" aria-label="Eslabones de la cadena" style="margin-bottom:18px;"></div>
+      <div id="chainInspector" class="subpanel" aria-live="polite"></div>
+    </section>
+
+    <!-- C1: PERFILES DE COMPORTAMIENTO -->
+    <section id="c1" aria-labelledby="c1Title">
+      <div class="sec-head">
+        <div>
+          <span class="sec-eyebrow">Componente C1 · Análisis no supervisado</span>
+          <h2 id="c1Title" class="sec-title">Perfiles de comportamiento horario</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span class="badge b-obs">Dato agregado observado</span>
+          <span class="badge b-exp">Resultado exploratorio</span>
+        </div>
+      </div>
+
+      <div class="panel" style="padding:26px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+          <div class="seg-group" id="c1DayGroup" role="group" aria-label="Tipo de día"></div>
+          <div class="seg-group" id="c1IntervalGroup" role="group" aria-label="Ventana horaria resaltada"></div>
+        </div>
+
+        <div class="grid-2" style="align-items:start;">
+          <div class="subpanel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <h3 id="c1ChartTitle" style="font-size:14px;">Participación horaria media (% del consumo diario)</h3>
+              <span class="num" style="font-size:12px;color:var(--muted);">Unidad: % del consumo diario</span>
+            </div>
+            <!-- Descripción accesible separada de los controles -->
+            <p id="c1ChartDesc" class="chart-desc" aria-live="polite"></p>
+            <div id="c1Chart" class="bar-chart" role="group" aria-labelledby="c1ChartTitle" aria-describedby="c1ChartHelp c1FestivosNota"></div>
+            <p id="c1ChartHelp" style="font-size:12px;color:var(--muted);margin-top:10px;">
+              Cada barra es un botón: selecciónala con el ratón, el dedo o el teclado (Tab y Enter) para ver su valor. Fuente: reporte agregado C1 (22 hogares, días completos).
+            </p>
+            <p id="c1FestivosNota" class="source-note" role="note" style="padding-left:8px;border-left:2px solid var(--gold-border);">
+              Nota: la clasificación de días laborables sigue la definición del informe C1, que no excluye festivos. Esa definición está pendiente de conciliar con <span class="num">METODO_C1.md</span>, que dice «sin festivos».
+            </p>
+            <details class="data-table">
+              <summary>Ver los datos en una tabla</summary>
+              <div class="table-scroll">
+                <table class="clean-table" id="c1Table">
+                  <caption class="sr-only">Participación media de cada marca horaria en el consumo diario, en porcentaje, por tipo de día</caption>
+                </table>
+              </div>
+            </details>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div id="c1ContextBox" class="subpanel" aria-live="polite"></div>
+
+            <div class="subpanel">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <h3 style="font-size:14px;">Evaluación de estabilidad de perfiles (ARI)</h3>
+                <button id="c1StabToggle" type="button" class="btn btn-ghost" style="padding:5px 12px;font-size:12px;" aria-expanded="false" aria-controls="c1StabilityPanel">Ver estabilidad</button>
+              </div>
+              <div id="c1StabilityPanel" hidden style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- C2: SALUD DE PAGO -->
+    <section id="c2" aria-labelledby="c2Title">
+      <div class="sec-head">
+        <div>
+          <span class="sec-eyebrow">Componente C2 · Análisis supervisado exploratorio</span>
+          <h2 id="c2Title" class="sec-title">Salud de pago</h2>
+        </div>
+        <span class="badge b-exp">Resultado exploratorio · No operativo</span>
+      </div>
+
+      <div class="panel" style="padding:26px;">
+        <div class="seg-group" id="c2Tabs" style="margin-bottom:18px;" role="group" aria-label="Vistas de salud de pago"></div>
+        <div id="c2Content" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- C3: ÍNDICE ICE -->
+    <section id="c3" aria-labelledby="c3Title">
+      <div class="sec-head">
+        <div>
+          <span class="sec-eyebrow">Componente C3 · Escala 0–100 relativa a la muestra</span>
+          <h2 id="c3Title" class="sec-title">Índice de Concentración Energética (ICE)</h2>
+        </div>
+        <span class="badge b-exp">Resultado exploratorio</span>
+      </div>
+
+      <div class="panel" style="padding:26px;display:flex;flex-direction:column;gap:22px;">
+        <div class="subpanel">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+            <h3 style="font-size:14.5px;">Construcción: 4 dimensiones con igual ponderación (25 % cada una)</h3>
+            <span class="num badge b-obs">Escala 0 a 100</span>
+          </div>
+          <div class="grid-4" id="c3DimGrid" role="group" aria-label="Dimensiones del ICE" style="margin-bottom:16px;"></div>
+          <div id="c3DimDetail" aria-live="polite" style="padding:14px 16px;border-radius:14px;background:var(--cream-50);border:1px solid var(--border);font-size:13.5px;color:var(--muted);margin-bottom:14px;"></div>
+          <div id="c3Build" style="font-size:13.5px;color:var(--ink);line-height:1.6;"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="subpanel">
+            <h3 style="font-size:14.5px;margin-bottom:10px;">Comparador de ventanas horarias documentadas</h3>
+            <div class="seg-group" id="c3WinGroup" role="group" aria-label="Ventana horaria" style="margin-bottom:14px;"></div>
+            <div id="c3WinDetail" aria-live="polite"></div>
+          </div>
+
+          <div class="subpanel">
+            <h3 id="c3SensTitle" style="font-size:14.5px;margin-bottom:6px;">Sensibilidad del ranking ICE (correlación de rangos)</h3>
+            <p id="c3SensDesc" style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Correlación de rangos de cada variante con el ICE base (1 = mismo orden). Ventana alternativa 19–23: 0,99. Las variantes que quitan un subíndice dan entre 0,63 y 0,76, y pueden mover a un hogar hasta 10 puestos de 22. Fuente: reporte agregado C3 §4.</p>
+            <div id="c3SensChart" role="img" aria-labelledby="c3SensTitle" aria-describedby="c3SensDesc" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+        </div>
+
+        <div class="warn-box">
+          <strong>Índice relativo, no absoluto:</strong> El puntaje ICE (0–100) se calcula con rangos percentiles dentro de la muestra de 22 hogares. No es una medición absoluta ni se puede comparar automáticamente entre poblaciones distintas. Para puntuar hogares nuevos sin distorsionar la escala habría que <strong>congelar los percentiles de referencia</strong> de la muestra base. El ICE no mide confort, ocupación ni eficiencia de equipos.
+        </div>
+      </div>
+    </section>
+
+    <!-- C4: PRODUCTOS Y ACCIONES (SIMULADOR EXPLÍCITO) -->
+    <section id="c4" aria-labelledby="c4Title">
+      <div class="sec-head">
+        <div>
+          <span class="sec-eyebrow">Componente C4 · Simulador bajo supuestos de modelación</span>
+          <h2 id="c4Title" class="sec-title">Productos y acciones potenciales</h2>
+        </div>
+        <span class="badge b-sup">Estimación bajo supuestos · Sin valores monetarios</span>
+      </div>
+
+      <div class="panel" style="padding:26px;">
+        <div class="grid-2" style="align-items:start;">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:4px;">
+              <h3 style="font-size:14.5px;">Activa o desactiva cada categoría de acción</h3>
+              <button id="c4Reset" type="button" class="btn btn-ghost" style="padding:6px 14px;font-size:12px;">Restablecer escenario base</button>
+            </div>
+            <div id="c4ActionList" style="display:flex;flex-direction:column;gap:12px;"></div>
+            <p id="c4ToggleNote" class="source-note" aria-live="polite"></p>
+          </div>
+
+          <div class="subpanel" style="display:flex;flex-direction:column;gap:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <h3 id="c4MultLabel" style="font-size:14px;">Sensibilidad de los supuestos</h3>
+              <div class="seg-group" id="c4MultGroup" role="group" aria-labelledby="c4MultLabel"></div>
+            </div>
+            <p class="source-note" style="margin-top:-8px;">El multiplicador escala los <strong>porcentajes supuestos</strong> (15 %, 5 % y 10 %) para ver cuánto dependen de ellos los resultados. No representa intervenciones validadas.</p>
+
+            <div style="padding:18px;border-radius:16px;background:var(--cream-50);border:1px solid var(--border);" aria-live="polite">
+              <div style="font-size:12px;color:var(--muted);font-weight:600;">Ahorro potencial agregado estimado (22 hogares en conjunto)</div>
+              <div class="num serif" style="font-size:40px;color:var(--forest-800);line-height:1.1;margin:6px 0;">
+                <span id="c4TotalKwh">187</span> <span style="font-size:16px;font-family:var(--font-sans);color:var(--muted);">kWh/mes</span>
+              </div>
+              <div id="c4ModifiedNote" style="font-size:12.5px;color:var(--sage-600);font-weight:600;"></div>
+            </div>
+
+            <div id="c4Breakdown" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+            <div class="warn-box">
+              <strong>Qué significa y qué no significa:</strong> Los <strong>187 kWh/mes</strong> del escenario base son una <em>estimación agregada para los 22 hogares en conjunto bajo supuestos de modelación</em>, no un resultado observado ni un ahorro garantizado. Desplazar consumo (10 %) cambia la hora de uso, pero <strong>no ahorra kWh</strong> y no se suma al ahorro. Las acciones son propuestas del equipo, no productos oficiales de EPM.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- C5: ESCENARIO EL NIÑO -->
+    <section id="c5" class="nino-box" aria-labelledby="c5Title">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px;">
+        <div>
+          <span style="font-size:11.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#a8d5b2;">Componente C5 · Escenario teórico</span>
+          <h2 id="c5Title" class="serif" style="font-size:clamp(26px,3vw,34px);font-weight:500;margin-top:4px;">Escenario hipotético frente a El Niño</h2>
+        </div>
+        <span class="badge b-hip">Escenario hipotético</span>
+      </div>
+
+      <div class="nino-card" style="margin-bottom:18px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+          <p id="ninoLabel" style="font-size:14px;font-weight:600;">
+            Escala del escenario: <span id="ninoHomesDisplay" class="num" style="color:#f5d77f;font-size:18px;margin-left:6px;">100.000 hogares hipotéticos</span>
+          </p>
+          <div id="ninoGroup" role="group" aria-labelledby="ninoLabel" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+        </div>
+        <p class="source-note">Solo se muestran las dos escalas documentadas en el reporte C5, con un episodio supuesto de 6 meses. No se calculan otras escalas.</p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:18px;" aria-live="polite">
+        <div class="nino-card">
+          <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;color:#a8d5b2;">Potencial energético teórico agregado (6 meses)</div>
+          <div id="ninoEnergyVal" class="num serif" style="font-size:38px;margin:6px 0;">5,11 GWh</div>
+          <div id="ninoEnergyNote" class="source-note"></div>
+        </div>
+        <div class="nino-card">
+          <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;color:#a8d5b2;">Reducción media teórica de potencia en la franja horaria analizada</div>
+          <div id="ninoPowerVal" class="num serif" style="font-size:38px;margin:6px 0;">2,8 MW</div>
+          <div id="ninoPowerNote" class="source-note"></div>
+        </div>
+      </div>
+
+      <div role="note" style="background:rgba(253,246,223,0.12);border:1px solid rgba(232,207,134,0.42);border-radius:16px;padding:16px 18px;font-size:13px;color:#f6ebc8;">
+        <strong>Advertencia permanente:</strong> Escenario teórico. No representa una reducción medida o garantizada del pico del sistema eléctrico. No incorpora simultaneidad ni efectos de interacción entre hogares. La potencia es una suma teórica de reducciones medias en la franja analítica (marcas 18 a 21), no capacidad firme. No es un pronóstico meteorológico ni un resultado operativo de EPM.
+      </div>
+    </section>
+
+    <!-- EXPLORADOR METODOLÓGICO -->
+    <section id="metodologia" aria-labelledby="metTitle">
+      <div class="sec-head">
+        <div>
+          <span class="sec-eyebrow">Trazabilidad y transparencia</span>
+          <h2 id="metTitle" class="sec-title">Explorador metodológico</h2>
+        </div>
+        <p class="sec-lead">Abre cualquier panel para consultar las definiciones, fuentes y distinciones del proyecto.</p>
+      </div>
+
+      <div class="grid-2" id="methodGrid"></div>
+    </section>
+
+    <footer class="site-footer">
+      <div>
+        <strong>ICE EPM</strong> · Demostrador interactivo local, versión v3.4.1. No es un producto oficial de EPM.
+      </div>
+      <div>
+        <span>Sin conexión · Sin telemetría · Solo datos agregados</span>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    'use strict';
+    // =====================================================================
+    // Datos. Cada valor procede de los reportes agregados
+    // REPORTE_Cn_PUBLICABLE_v3_2_rf.md (ver MATRIZ_TRAZABILIDAD.md).
+    // No se calcula ningún indicador nuevo.
+    // =====================================================================
+
+    // Constructor de nodos sin innerHTML. Los hijos pueden ser texto,
+    // nodos o arreglos; el texto siempre se inserta como texto.
+    function h(tag, attrs, children) {
+      const node = document.createElement(tag);
+      if (attrs) {
+        for (const [k, v] of Object.entries(attrs)) {
+          if (v === null || v === undefined || v === false) continue;
+          if (k === 'class') node.className = v;
+          else if (k === 'style') node.style.cssText = v;
+          else node.setAttribute(k, v === true ? '' : String(v));
+        }
+      }
+      append(node, children);
+      return node;
+    }
+    function append(node, children) {
+      if (children === null || children === undefined) return;
+      if (Array.isArray(children)) children.forEach(c => append(node, c));
+      else if (children instanceof Node) node.appendChild(children);
+      else node.appendChild(document.createTextNode(String(children)));
+    }
+    function fill(id, children) {
+      const node = document.getElementById(id);
+      node.replaceChildren();
+      append(node, children);
+      return node;
+    }
+    const strong = t => h('strong', null, t);
+    const coma = (v, d) => v.toFixed(d).replace('.', ',');
+
+    // Grupo de botones con aria-pressed. Se construye una sola vez:
+    // así el foco del teclado no se pierde al cambiar de opción.
+    function buildToggleGroup(containerId, options, current, onSelect, extraClass) {
+      const container = document.getElementById(containerId);
+      const buttons = options.map(o => {
+        const b = h('button', { type: 'button', class: extraClass || 'seg-btn', 'aria-pressed': String(o.key === current) }, o.content || o.label);
+        b.addEventListener('click', () => {
+          buttons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+          onSelect(o.key);
+        });
+        return b;
+      });
+      container.replaceChildren(...buttons);
+      return {
+        set(key) { buttons.forEach((x, i) => x.setAttribute('aria-pressed', String(options[i].key === key))); },
+        buttons
+      };
+    }
+
+    // --- Cadena ---
+    const CHAIN = [
+      { label: '1. Lecturas → Perfilamiento', sub: 'C1 · Patrones horarios', href: '#c1', desc: 'Explora la participación horaria media del consumo en 22 hogares y la estabilidad de los agrupamientos (ARI máximo 0,68 frente al umbral de 0,75: no se presentan segmentos).' },
+      { label: '2. Salud de pago', sub: 'C2 · Modelo supervisado', href: '#c2', desc: 'Estima de forma exploratoria la probabilidad de mora de la próxima factura (Brier 0,18 frente a 0,19 y 0,25 de las referencias), aparte del ICE. No es operativo.' },
+      { label: '3. Índice ICE', sub: 'C3 · Escala 0–100', href: '#c3', desc: 'Combina cuatro subíndices con peso igual del 25 % cada uno, relativos a la muestra, y compara las tres ventanas horarias documentadas.' },
+      { label: '4. Acción potencial', sub: 'C4 · Supuestos explícitos', href: '#c4', desc: 'Traduce señales a tres acciones con supuestos de modelación (15 %, 5 % y 10 %), sin afirmar ahorros medidos ni mostrar valores monetarios.' },
+      { label: '5. Impacto El Niño', sub: 'C5 · Escenario teórico', href: '#c5', desc: 'Muestra el potencial teórico documentado para la muestra (22 hogares) y para un escenario hipotético de 100.000 hogares (5,11 GWh y 2,8 MW teóricos).' }
+    ];
+
+    // --- C1: reporte C1 §2 (perfil horario medio, normalizado a suma 1) ---
+    const HOURLY_DATA = {
+      todos:      { label: 'Todos los días',  vals: [4.0,3.3,2.9,2.6,2.4,2.5,3.1,3.3,3.4,3.8,4.4,4.5,4.5,4.8,4.7,4.4,4.2,4.2,4.5,5.5,6.0,6.0,5.8,5.1] },
+      laborables: { label: 'Laborables',      vals: [3.9,3.2,2.8,2.6,2.4,2.5,3.5,3.6,3.5,3.8,4.4,4.4,4.4,4.7,4.5,4.3,4.1,4.1,4.5,5.6,6.1,6.1,5.9,5.2] },
+      fines:      { label: 'Fines de semana', vals: [4.3,3.6,3.1,2.7,2.5,2.4,2.4,2.7,3.1,3.9,4.6,4.5,4.6,4.9,5.1,4.6,4.4,4.4,4.7,5.4,5.8,5.8,5.5,5.0] }
+    };
+    const FRANJA_ICE = [18, 19, 20, 21];
+
+    const C1_INTERVALS = {
+      franja_ice: { label: 'Franja ICE (18–21)', hours: FRANJA_ICE, title: 'Ventana analítica del ICE («18–22» por convención)',
+        text: 'Marcas 18, 19, 20 y 21. Es una hipótesis analítica del equipo, no una franja oficial de EPM ni la punta del sistema; la convención horaria de las marcas no está confirmada. En el perfil de todos los días, el máximo medio (6,0 %) está en las marcas 20 y 21.' },
+      nocturno: { label: 'Bloque nocturno (18–23)', hours: [18,19,20,21,22,23], title: 'Bloque nocturno descriptivo (32,9 %, todos los días)',
+        text: 'Marcas 18 a 23. En el perfil de todos los días acumula el 32,9 % del consumo diario. Es un dato descriptivo, distinto de la franja analítica del ICE.' },
+      completo: { label: 'Todo el día (0–23)', hours: Array.from({ length: 24 }, (_, i) => i), title: 'Ciclo completo de 24 marcas horarias',
+        text: 'Participación media de cada marca horaria en el consumo diario de los 22 hogares, sobre los días completos. Los días laborables no excluyen festivos.' }
+    };
+
+    // --- C1: reporte C1 §3 ---
+    const ARI = [{ k: 2, v: 0.67 }, { k: 3, v: 0.55 }, { k: 4, v: 0.49 }, { k: 5, v: 0.68 }];
+
+    // --- C3: reporte C3 §1 y §4 ---
+    const C3_DIMS = [
+      { name: 'Intensidad', weight: '25 %', metric: 'Consumo diario medio (kWh/día).', best: 'el menor consumo de la muestra' },
+      { name: 'Carga base', weight: '25 %', metric: 'Fracción del consumo diario que corresponde a carga base (carga base × 24 / consumo diario; la carga base es la mediana del menor consumo horario de cada día). Media de la muestra: 37,7 %.', best: 'la menor fracción estimada de carga base de la muestra' },
+      { name: 'Concentración en la franja', weight: '25 %', metric: 'Participación del consumo en la franja analítica (marcas 18, 19, 20 y 21), la misma para todos los hogares.', best: 'la menor concentración en la franja dentro de la muestra' },
+      { name: 'Estabilidad', weight: '25 %', metric: 'Variabilidad diaria del consumo (coeficiente de variación).', best: 'el consumo más estable de la muestra' }
+    ];
+
+    const C3_WINDOWS = {
+      ice: { label: 'Ventana ICE (18–22)', marks: 'Marcas 18, 19, 20 y 21',
+        use: 'Subíndice de concentración del ICE, acción de desplazamiento de C4 y potencia teórica de C4 y C5.',
+        note: 'Denominada «18–22» por convención del equipo: hipótesis analítica, no franja oficial de EPM ni punta del sistema. Convención horaria no confirmada.' },
+      nocturno: { label: 'Bloque nocturno (18–23)', marks: 'Marcas 18, 19, 20, 21, 22 y 23',
+        use: 'Únicamente el dato descriptivo del 32,9 % del consumo diario (todos los días).',
+        note: 'No se usa en el cálculo del ICE.' },
+      alt: { label: 'Ventana alternativa (19–23)', marks: 'Marcas 19, 20, 21 y 22',
+        use: 'Solo la prueba de sensibilidad del ranking ICE (correlación de rangos de 0,99 frente al ICE base).',
+        note: 'En esta muestra, desplazar la ventana una hora casi no altera el orden. La prueba se hizo solo para el ICE, no para los kW ni los MW.' }
+    };
+
+    const C3_SENS = [
+      { name: 'Ventana alternativa 19–23', val: 0.99, puestos: 3 },
+      { name: 'Intensidad con peso doble', val: 0.77, puestos: 9 },
+      { name: 'Sin intensidad', val: 0.76, puestos: 10 },
+      { name: 'Sin concentración en la franja', val: 0.72, puestos: 9 },
+      { name: 'Sin estabilidad', val: 0.69, puestos: 10 },
+      { name: 'Sin carga base', val: 0.63, puestos: 10 }
+    ];
+
+    // --- C4: reporte C4 §1–§3 ---
+    const C4_META = [
+      { key: 'base', title: '1. Carga base elevada', action: 'Revisar equipos de operación continua', rule: 'se reduce un 15 % de la carga base', baseVal: 124 },
+      { key: 'variable', title: '2. Consumo diario elevado', action: 'Eficiencia en usos habituales', rule: 'se reduce un 5 % del consumo variable', baseVal: 63 },
+      { key: 'shift', title: '3. Concentración en la franja analítica', action: 'Desplazar cargas flexibles fuera de la franja', rule: 'se desplaza un 10 % de la energía de la franja (no ahorra kWh)', baseVal: 0 }
+    ];
+    // Totales publicados por escala de los supuestos (C4 §3). El reporte no
+    // publica el desglose por acción para ×0,5 ni ×1,5.
+    const C4_TOTAL_ESCALA = { '0.5': 94, '1': 187, '1.5': 281 };
+
+    // --- C5: reporte C5 §2 (N1) y §3 (N2), 6 meses ---
+    const NINO = {
+      n1: { boton: '22 hogares (muestra)', display: '22 hogares de la muestra', energia: '1.125 kWh', potencia: '0,61 kW',
+        notaE: 'Reporte C5 §2: muestra de 22 hogares, episodio supuesto de 6 meses, ahorros de C4.',
+        notaP: 'Reporte C5 §2: suma teórica de reducciones medias en la franja analítica.' },
+      n2: { boton: '100.000 hogares hipotéticos', display: '100.000 hogares hipotéticos', energia: '5,11 GWh', potencia: '2,8 MW',
+        notaE: 'Reporte C5 §3: 100.000 hogares hipotéticos con el comportamiento medio de la muestra, 6 meses. Ilustrativo; no es la base de clientes de EPM.',
+        notaP: 'Reporte C5 §3: suma teórica, sin simultaneidad medida; no es una reducción efectiva de la punta del sistema.' }
+    };
+
+    const METHOD_ITEMS = [
+      { q: '1. Origen y alcance de los datos', a: ['Muestra exploratoria de 22 hogares con lecturas horarias de consumo e información de facturación. Los resultados se publican solo de forma agregada; se suprimen los grupos de menos de 5 hogares y las combinaciones que permitirían deducirlos. Describen la muestra y no son generalizables a todos los clientes de EPM.'] },
+      { q: '2. Qué es cada lectura horaria', a: ['Cada lectura registra la energía consumida por el hogar en una hora (campo de consumo en kWh, según el diccionario de datos). El perfil horario de C1 usa la media de cada hora en los días completos, normalizada para que las 24 horas sumen el 100 % del consumo diario. No se publican series individuales ni identificadores.'] },
+      { q: '3. Distinción entre las tres ventanas horarias', a: ['La ventana analítica del ICE abarca las marcas 18, 19, 20 y 21 («18–22» por convención). El bloque nocturno (32,9 %) cubre las marcas 18–23 y es solo descriptivo. La ventana alternativa «19–23» (marcas 19–22) se usa solo para la sensibilidad del ranking ICE (0,99).'] },
+      { q: '4. Construcción del ICE (0–100) y percentiles', a: ['Cada subíndice vale 100 × (1 − rango percentil medio del hogar dentro de la muestra); el ICE es la media de los cuatro (25 % cada uno). 100 significa la posición más favorable dentro de los 22 hogares, no un estándar absoluto. Para evaluar hogares nuevos habría que congelar los percentiles de referencia.'] },
+      { q: '5. Supuestos de C4 y por qué desplazar no es ahorrar', a: ['C4 aplica supuestos de modelación: 15 % de reducción de la carga base (124 kWh/mes en la muestra), 5 % del consumo variable (63 kWh/mes) y 10 % de desplazamiento de la energía de la franja (0 kWh/mes de ahorro). Mover consumo a otra hora no reduce los kWh del hogar. No son ahorros observados ni garantizados.'] },
+      { q: '6. Escenario de C5 y limitaciones', a: ['Aplica los ahorros de C4 a un episodio supuesto de 6 meses: 1.125 kWh en la muestra y, en un escenario hipotético de 100.000 hogares con el comportamiento medio de la muestra, 5,11 GWh y 2,8 MW teóricos. No incorpora simultaneidad, interacción entre hogares ni capacidad firme.'] },
+      { q: '7. Limitaciones de C1 y C2', a: ['En C1 ningún agrupamiento alcanzó el umbral de estabilidad de 0,75 (máximo ARI 0,68, con k = 5), por lo que no se presentan segmentos. En C2 el modelo (Brier 0,18 frente a 0,19 y 0,25) es exploratorio: un único corte temporal, y el modelo se eligió con el mismo conjunto de evaluación, así que su Brier puede ser optimista. Su metodología (propuesta DP-04 v5) no está aprobada.'] },
+      { q: '8. Diferencias entre categorías de evidencia', a: ['Dato observado: cifra agregada calculada sobre los registros. Resultado exploratorio: métrica de prueba sin validación operativa. Estimación bajo supuestos: cálculo condicionado a porcentajes supuestos (C4). Escenario hipotético: extrapolación teórica (C5).'] }
+    ];
+
+    const state = {
+      activeChain: 0,
+      c1Day: 'todos',
+      c1Interval: 'franja_ice',
+      c1SelectedHour: null,
+      c2Tab: 'que_estima',
+      c3Dim: 0,
+      c3Win: 'ice',
+      c4Actions: { base: true, variable: true, shift: true },
+      c4Mult: '1',
+      nino: 'n2'
+    };
+
+    // --- Cadena ---
+    function renderChainInspector() {
+      const cur = CHAIN[state.activeChain];
+      fill('chainInspector', h('div', { style: 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;' }, [
+        h('div', { style: 'max-width:780px;' }, [
+          h('strong', { style: 'font-size:15px;color:var(--forest-800);' }, cur.label),
+          h('p', { style: 'font-size:13.5px;color:var(--muted);margin-top:4px;' }, cur.desc)
+        ]),
+        h('a', { href: cur.href, class: 'btn btn-primary', style: 'padding:8px 16px;font-size:12.5px;' }, 'Ir a la sección ↓')
+      ]));
+    }
+    function initChain() {
+      buildToggleGroup('chainButtons', CHAIN.map((c, i) => ({
+        key: i, content: [h('div', { style: 'font-size:13px;font-weight:700;' }, c.label), h('div', { class: 'c-sub' }, c.sub)]
+      })), state.activeChain, i => { state.activeChain = i; renderChainInspector(); }, 'chain-btn');
+      renderChainInspector();
+    }
+
+    // --- C1 ---
+    let c1Bars = [];
+    let c1IntervalGroup;
+    function initC1() {
+      buildToggleGroup('c1DayGroup', Object.entries(HOURLY_DATA).map(([k, o]) => ({ key: k, label: o.label })), state.c1Day,
+        k => { state.c1Day = k; renderC1(); });
+      c1IntervalGroup = buildToggleGroup('c1IntervalGroup', Object.entries(C1_INTERVALS).map(([k, o]) => ({ key: k, label: o.label })), state.c1Interval,
+        k => { state.c1Interval = k; state.c1SelectedHour = null; renderC1(); });
+
+      c1Bars = Array.from({ length: 24 }, (_, hr) => {
+        const fillDiv = h('div', { class: 'bar-fill' });
+        const b = h('button', { type: 'button', class: 'bar-col', 'aria-pressed': 'false' }, [
+          fillDiv, h('span', { class: 'bar-lbl', 'aria-hidden': 'true' }, hr % 3 === 0 ? String(hr) : '')
+        ]);
+        b.addEventListener('click', () => {
+          state.c1SelectedHour = state.c1SelectedHour === hr ? null : hr;
+          renderC1();
+        });
+        return { b, fillDiv };
+      });
+      fill('c1Chart', c1Bars.map(x => x.b));
+
+      // Tabla alternativa (las tres series)
+      const t = document.getElementById('c1Table');
+      t.appendChild(h('thead', null, h('tr', null, ['Marca horaria', 'Todos los días (%)', 'Laborables (%)', 'Fines de semana (%)', 'Franja ICE'].map(x => h('th', { scope: 'col' }, x)))));
+      t.appendChild(h('tbody', null, Array.from({ length: 24 }, (_, hr) => h('tr', null, [
+        h('th', { scope: 'row' }, String(hr)),
+        h('td', null, coma(HOURLY_DATA.todos.vals[hr], 1)),
+        h('td', null, coma(HOURLY_DATA.laborables.vals[hr], 1)),
+        h('td', null, coma(HOURLY_DATA.fines.vals[hr], 1)),
+        h('td', null, FRANJA_ICE.includes(hr) ? 'Sí' : '—')
+      ]))));
+
+      // Panel de estabilidad (C1 §3)
+      fill('c1StabilityPanel', [
+        h('p', { style: 'font-size:13px;color:var(--muted);margin-bottom:10px;' }, ['Evaluación mediante ', strong('ARI medio en 100 remuestreos'), ' frente al umbral mínimo de ', strong('0,75'), ':']),
+        h('div', { style: 'display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;' }, ARI.map(a =>
+          h('div', { style: 'padding:8px;border-radius:10px;background:var(--cream-50);border:1px solid var(--border);text-align:center;' }, [
+            h('div', { style: 'font-size:11px;color:var(--muted);' }, 'k = ' + a.k),
+            h('div', { class: 'num', style: 'font-weight:700;color:var(--forest-800);' }, coma(a.v, 2))
+          ]))),
+        h('div', { class: 'warn-box', style: 'padding:10px 12px;font-size:12.5px;' }, [
+          'Ningún agrupamiento alcanza 0,75 (máximo: 0,68, con k = 5). Por eso C1 aporta señales agregadas, pero ', strong('no presenta segmentos estables'), ' ni perfiles individuales.'
+        ])
+      ]);
+      const toggle = document.getElementById('c1StabToggle');
+      toggle.addEventListener('click', () => {
+        const p = document.getElementById('c1StabilityPanel');
+        const open = !p.hidden;
+        p.hidden = open;
+        toggle.setAttribute('aria-expanded', String(!open));
+        toggle.textContent = open ? 'Ver estabilidad' : 'Ocultar estabilidad';
+      });
+    }
+
+    function renderC1() {
+      const serie = HOURLY_DATA[state.c1Day];
+      const vals = serie.vals;
+      const activeHours = C1_INTERVALS[state.c1Interval].hours;
+      c1IntervalGroup.set(state.c1SelectedHour === null ? state.c1Interval : null);
+
+      c1Bars.forEach(({ b, fillDiv }, hr) => {
+        const v = vals[hr];
+        const isSel = state.c1SelectedHour === hr;
+        const isHl = state.c1SelectedHour === null && activeHours.includes(hr);
+        fillDiv.style.height = Math.round((v / 7.2) * 100) + '%';
+        b.classList.toggle('highlighted', isHl);
+        b.classList.toggle('selected', isSel);
+        b.setAttribute('aria-pressed', String(isSel));
+        b.setAttribute('aria-label', 'Marca ' + hr + ': ' + coma(v, 1) + ' % del consumo diario' + (FRANJA_ICE.includes(hr) ? ', dentro de la franja analítica del ICE' : ''));
+      });
+
+      const max = Math.max(...vals);
+      const marcasMax = vals.map((v, i) => v === max ? i : null).filter(x => x !== null);
+      const min = Math.min(...vals);
+      const marcasMin = vals.map((v, i) => v === min ? i : null).filter(x => x !== null);
+      fill('c1ChartDesc', serie.label + ': el máximo medio es ' + coma(max, 1) + ' % en ' + (marcasMax.length > 1 ? 'las marcas ' + marcasMax.join(' y ') : 'la marca ' + marcasMax[0]) +
+        '; el mínimo, ' + coma(min, 1) + ' % en ' + (marcasMin.length > 1 ? 'las marcas ' + marcasMin.join(' y ') : 'la marca ' + marcasMin[0]) + '. Los datos completos están en la tabla bajo el gráfico.');
+
+      if (state.c1SelectedHour !== null) {
+        const hr = state.c1SelectedHour;
+        fill('c1ContextBox', [
+          h('span', { class: 'badge b-obs' }, 'Marca horaria ' + hr + ' · ' + serie.label),
+          h('div', { class: 'num serif', style: 'font-size:28px;color:var(--forest-800);margin:8px 0 4px;' }, coma(vals[hr], 1) + ' % del consumo diario'),
+          h('p', { style: 'font-size:13.5px;color:var(--muted);' }, FRANJA_ICE.includes(hr)
+            ? 'Pertenece a la ventana analítica del ICE (marcas 18, 19, 20 y 21).'
+            : 'Fuera de la ventana analítica del ICE (marcas 18–21).')
+        ]);
+      } else {
+        const info = C1_INTERVALS[state.c1Interval];
+        fill('c1ContextBox', [
+          h('span', { class: 'badge b-obs' }, 'Explicación contextual · ' + serie.label),
+          h('h3', { style: 'font-size:15.5px;margin:8px 0 6px;' }, info.title),
+          h('p', { style: 'font-size:13.5px;color:var(--muted);' }, info.text)
+        ]);
+      }
+    }
+
+    // --- C2 (reporte C2 §2 y límites) ---
+    const C2_VIEWS = {
+      que_estima: { label: 'Qué estima', build: () => [
+        h('h3', { style: 'font-size:16px;margin-bottom:8px;' }, 'Estimación exploratoria de salud de pago'),
+        h('p', { style: 'font-size:13.5px;color:var(--muted);margin-bottom:12px;' }, 'Estima de forma supervisada la probabilidad de que la próxima factura de un hogar quede en mora, a partir de su historial de facturación y pago. Funciona de manera independiente del índice ICE.'),
+        h('div', { class: 'warn-box' }, 'Componente exploratorio y no operativo. Las probabilidades por hogar existen solo en una salida protegida local y no se muestran aquí. No está aprobado para tomar decisiones sobre clientes.')
+      ] },
+      brier: { label: 'Indicador Brier', build: () => [
+        h('h3', { style: 'font-size:16px;margin-bottom:8px;' }, 'Qué mide el Brier Score'),
+        h('p', { style: 'font-size:13.5px;color:var(--muted);margin-bottom:12px;' }, ['El ', strong('Brier Score'), ' es el error cuadrático medio entre las probabilidades predichas y los resultados observados (1 si la factura quedó en mora, 0 si no). Va de 0 a 1 y, cuanto menor, mejor. Recoge a la vez la calibración y la capacidad de distinguir casos, así que no es una medida exclusiva de calibración.']),
+        h('div', { class: 'grid-3' }, [
+          ['M · Regresión logística (modelo elegido)', '0,18', '0,1828', 'var(--forest-800)'],
+          ['B1 · Historial del hogar suavizado', '0,19', '0,1941', 'var(--muted)'],
+          ['B0 · Prevalencia', '0,25', '0,2544', 'var(--muted)']
+        ].map(([n, v, exacto, color]) => h('div', { class: 'subpanel' }, [
+          h('div', { style: 'font-size:12px;color:var(--muted);' }, n),
+          h('div', { class: 'num serif', style: 'font-size:28px;color:' + color + ';' }, v),
+          h('div', { class: 'num', style: 'font-size:11.5px;color:var(--muted);' }, 'Valor exacto: ' + exacto)
+        ]))),
+        h('p', { class: 'source-note' }, 'Fuente: reporte agregado C2 §2. Un único corte temporal; el Brier del modelo elegido puede ser optimista (ver «Limitaciones de evaluación»).')
+      ] },
+      limites: { label: 'Limitaciones de evaluación', build: () => [
+        h('h3', { style: 'font-size:16px;margin-bottom:8px;' }, 'Por qué no es un modelo operativo'),
+        h('ul', { style: 'padding-left:18px;font-size:13.5px;color:var(--muted);display:flex;flex-direction:column;gap:8px;' }, [
+          h('li', null, ['Supera a las dos referencias, pero frente al historial del hogar la diferencia es pequeña (0,18 frente a 0,19). Se evaluó en un ', strong('único corte temporal'), ': no demuestra estabilidad.']),
+          h('li', null, ['El modelo se eligió con el ', strong('mismo conjunto de evaluación'), ' que se usa para compararlo, por lo que su Brier puede ser optimista.']),
+          h('li', null, 'Hay 22 hogares y pocos casos: la validación es exploratoria y no se generaliza.'),
+          h('li', null, 'La metodología (propuesta DP-04 v5) no está aprobada formalmente.'),
+          h('li', null, 'No se publican distribuciones por bandas ni resultados por hogar, porque permitirían deducir grupos de menos de 5 hogares.')
+        ])
+      ] }
+    };
+    function renderC2() { fill('c2Content', h('div', { class: 'subpanel' }, C2_VIEWS[state.c2Tab].build())); }
+    function initC2() {
+      buildToggleGroup('c2Tabs', Object.entries(C2_VIEWS).map(([k, o]) => ({ key: k, label: o.label })), state.c2Tab, k => { state.c2Tab = k; renderC2(); });
+      renderC2();
+    }
+
+    // --- C3 ---
+    function renderC3() {
+      const d = C3_DIMS[state.c3Dim];
+      fill('c3DimDetail', [strong(d.name + ' (' + d.weight + '): '), d.metric + ' 100 puntos en este subíndice = ' + d.best + '.']);
+      const w = C3_WINDOWS[state.c3Win];
+      fill('c3WinDetail', h('div', { style: 'padding:14px;border-radius:14px;background:var(--cream-50);border:1px solid var(--border);font-size:13.5px;display:flex;flex-direction:column;gap:6px;' }, [
+        h('div', null, [strong('Marcas incluidas: '), h('span', { class: 'num' }, w.marks)]),
+        h('div', null, [strong('Uso en el proyecto: '), h('span', { style: 'color:var(--muted);' }, w.use)]),
+        h('div', { style: 'font-size:12px;color:var(--gold-ink);' }, w.note)
+      ]));
+    }
+    function initC3() {
+      buildToggleGroup('c3DimGrid', C3_DIMS.map((d, i) => ({ key: i, content: [
+        h('div', { class: 'num', style: 'font-size:11.5px;font-weight:700;opacity:0.75;' }, 'Peso: ' + d.weight),
+        h('div', { style: 'font-size:14px;font-weight:700;margin-top:2px;' }, d.name)
+      ] })), state.c3Dim, i => { state.c3Dim = i; renderC3(); }, 'chain-btn');
+      buildToggleGroup('c3WinGroup', Object.entries(C3_WINDOWS).map(([k, o]) => ({ key: k, label: o.label })), state.c3Win, k => { state.c3Win = k; renderC3(); });
+
+      fill('c3Build', [
+        h('p', { style: 'margin-bottom:6px;' }, [strong('Cómo se construye. '), 'Para cada hogar, cada subíndice vale 100 × (1 − su rango percentil medio entre los 22 hogares). El ICE es la media simple de los cuatro subíndices (25 % cada uno).']),
+        h('p', null, [strong('Qué significa 100. '), 'Un ICE de 100 indica que el hogar ocupa la posición más favorable de la muestra en las cuatro dimensiones a la vez. Es una posición relativa dentro de estos 22 hogares, no un estándar absoluto de eficiencia.'])
+      ]);
+
+      fill('c3SensChart', C3_SENS.map(s => h('div', { class: 'sens-row', 'aria-hidden': 'true' }, [
+        h('span', { class: 'sens-name' }, s.name),
+        h('div', { style: 'flex:1;height:11px;background:var(--sage-100);border-radius:999px;overflow:hidden;' },
+          h('div', { style: 'width:' + (s.val * 100) + '%;height:100%;background:' + (s.name.startsWith('Ventana') ? 'var(--gold)' : 'var(--forest-800)') + ';border-radius:999px;' })),
+        h('span', { class: 'num', style: 'width:38px;font-size:12px;font-weight:700;text-align:right;' }, coma(s.val, 2))
+      ])));
+      // Tabla alternativa accesible, fuera del gráfico
+      const det = h('details', { class: 'data-table' }, [
+        h('summary', null, 'Ver los datos en una tabla'),
+        h('div', { class: 'table-scroll' }, h('table', { class: 'clean-table' }, [
+          h('caption', { class: 'sr-only' }, 'Sensibilidad del ranking ICE frente al ICE base'),
+          h('thead', null, h('tr', null, ['Variante', 'Correlación de rangos', 'Cambio máximo de puesto (de 22)'].map(x => h('th', { scope: 'col' }, x)))),
+          h('tbody', null, C3_SENS.map(s => h('tr', null, [h('th', { scope: 'row' }, s.name), h('td', null, coma(s.val, 2)), h('td', null, String(s.puestos))])))
+        ]))
+      ]);
+      document.getElementById('c3SensChart').after(det);
+      renderC3();
+    }
+
+    // --- C4 ---
+    const c4Inputs = {};
+    let c4MultGroup;
+    function initC4() {
+      c4MultGroup = buildToggleGroup('c4MultGroup', ['0.5', '1', '1.5'].map(m => ({ key: m, label: '× ' + coma(Number(m), 1) })), state.c4Mult,
+        m => { state.c4Mult = m; if (m !== '1') state.c4Actions = { base: true, variable: true, shift: true }; renderC4(); });
+
+      fill('c4ActionList', C4_META.map(item => {
+        const id = 'c4chk_' + item.key;
+        const input = h('input', { type: 'checkbox', id, style: 'width:18px;height:18px;accent-color:var(--forest-800);margin-top:4px;flex:0 0 auto;' });
+        input.addEventListener('change', () => { state.c4Actions[item.key] = input.checked; renderC4(); });
+        c4Inputs[item.key] = input;
+        return h('label', { class: 'action-row', for: id, 'data-key': item.key, style: 'cursor:pointer;' }, [
+          h('div', null, [
+            h('div', { style: 'font-size:14px;font-weight:700;' }, item.title),
+            h('div', { style: 'font-size:13px;color:var(--muted);' }, item.action),
+            h('div', { class: 'num', style: 'font-size:12px;color:var(--sage-600);font-weight:600;margin-top:4px;' }, 'Supuesto de modelación: ' + item.rule)
+          ]),
+          input
+        ]);
+      }));
+      document.getElementById('c4Reset').addEventListener('click', () => {
+        state.c4Actions = { base: true, variable: true, shift: true };
+        state.c4Mult = '1';
+        renderC4();
+      });
+      renderC4();
+    }
+
+    function renderC4() {
+      const escalaRef = state.c4Mult === '1';
+      c4MultGroup.set(state.c4Mult);
+      C4_META.forEach(item => {
+        const input = c4Inputs[item.key];
+        input.checked = state.c4Actions[item.key];
+        input.disabled = !escalaRef;
+        const row = input.closest('.action-row');
+        row.classList.toggle('is-on', input.checked);
+        row.classList.toggle('is-disabled', !escalaRef);
+      });
+      fill('c4ToggleNote', escalaRef ? '' : 'Con × ' + coma(Number(state.c4Mult), 1) + ' las tres acciones quedan activas: el reporte solo publica el total de cada escala, no su desglose por acción.');
+
+      let total;
+      if (escalaRef) {
+        total = (state.c4Actions.base ? 124 : 0) + (state.c4Actions.variable ? 63 : 0);
+      } else {
+        total = C4_TOTAL_ESCALA[state.c4Mult];
+      }
+      document.getElementById('c4TotalKwh').textContent = String(total);
+
+      const mods = [];
+      if (!escalaRef) mods.push('supuestos × ' + coma(Number(state.c4Mult), 1));
+      if (!state.c4Actions.base) mods.push('carga base desactivada');
+      if (!state.c4Actions.variable) mods.push('consumo variable desactivado');
+      if (!state.c4Actions.shift) mods.push('desplazamiento desactivado (no cambia el ahorro)');
+      document.getElementById('c4ModifiedNote').textContent = mods.length
+        ? 'Cambios respecto al escenario base: ' + mods.join(', ') + '.'
+        : 'Escenario base de referencia (supuestos × 1,0): 187 kWh/mes.';
+
+      if (escalaRef) {
+        const bars = [
+          { label: 'Carga base: ' + (state.c4Actions.base ? '124' : '0') + ' kWh/mes', val: state.c4Actions.base ? 124 : 0 },
+          { label: 'Consumo variable: ' + (state.c4Actions.variable ? '63' : '0') + ' kWh/mes', val: state.c4Actions.variable ? 63 : 0 },
+          { label: 'Desplazamiento: ' + (state.c4Actions.shift ? 'activo · 0 kWh de ahorro (solo cambia la hora)' : 'inactivo · 0 kWh'), val: 0 }
+        ];
+        fill('c4Breakdown', bars.map(b => h('div', null, [
+          h('div', { class: 'num', style: 'font-size:12.5px;margin-bottom:4px;' }, b.label),
+          h('div', { style: 'height:10px;background:var(--sage-100);border-radius:999px;overflow:hidden;', 'aria-hidden': 'true' },
+            h('div', { style: 'width:' + (b.val / 200) * 100 + '%;height:100%;background:var(--forest-800);border-radius:999px;transition:width 0.3s var(--ease);' }))
+        ])));
+      } else {
+        fill('c4Breakdown', h('p', { style: 'font-size:12.5px;color:var(--muted);' },
+          'Total publicado para esta escala (reporte C4 §3): × 0,5 → 94 kWh/mes; × 1,0 → 187 kWh/mes; × 1,5 → 281 kWh/mes. El desglose por acción solo está documentado para × 1,0.'));
+      }
+    }
+
+    // --- C5 ---
+    let ninoGroup;
+    function renderNino() {
+      const n = NINO[state.nino];
+      ninoGroup.set(state.nino);
+      document.getElementById('ninoHomesDisplay').textContent = n.display;
+      document.getElementById('ninoEnergyVal').textContent = n.energia;
+      document.getElementById('ninoPowerVal').textContent = n.potencia;
+      document.getElementById('ninoEnergyNote').textContent = n.notaE;
+      document.getElementById('ninoPowerNote').textContent = n.notaP;
+    }
+    function initNino() {
+      ninoGroup = buildToggleGroup('ninoGroup', Object.entries(NINO).map(([k, o]) => ({ key: k, label: o.boton })), state.nino,
+        k => { state.nino = k; renderNino(); }, 'seg-btn nino-toggle');
+      renderNino();
+    }
+
+    // --- Explorador metodológico ---
+    function initMethod() {
+      fill('methodGrid', METHOD_ITEMS.map(m => h('details', { class: 'method-item' }, [h('summary', null, m.q), h('p', null, m.a)])));
+    }
+
+    initChain();
+    initC1();
+    renderC1();
+    initC2();
+    initC3();
+    initC4();
+    initNino();
+    initMethod();
+  </script>
+</body>
+</html>
